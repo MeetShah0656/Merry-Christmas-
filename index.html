@@ -23,12 +23,18 @@ button{font:700 16px Menlo,Consolas,monospace;border:0;border-radius:999px;paddi
 .no.run{position:absolute}
 input[type=date]{font:16px Menlo,Consolas,monospace;padding:12px 14px;border-radius:10px;border:1px solid rgba(232,210,150,.5);background:#1d2230;color:#f4efe2;color-scheme:dark;margin:4px 0 18px;width:100%;box-sizing:border-box}
 button:disabled{opacity:.4;cursor:default}
+#cheer{position:fixed;left:0;right:0;top:max(18px,4vh);text-align:center;font:700 clamp(28px,7vw,58px)/1.2 Menlo,Consolas,"DejaVu Sans Mono",monospace;color:#ead9a6;text-shadow:0 0 12px rgba(232,198,106,.8),0 0 34px rgba(255,120,150,.55);pointer-events:none;z-index:1;opacity:0;transform:translateY(-14px) scale(.9);transition:opacity 1.2s ease-out,transform 1.2s cubic-bezier(.2,1.4,.4,1)}
+#cheer.on{opacity:1;transform:none;animation:glow 2.4s ease-in-out 1.2s infinite}
+#cheer .h{color:#ff7d9a;display:inline-block;animation:beat 1.1s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 20px rgba(232,198,106,1),0 0 50px rgba(255,120,150,.8)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
 #noMsg{min-height:1.5em;color:#ff9fb0;font-size:13px;margin:10px 0 0}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <audio id="song" loop preload="auto" src="song.mp3"></audio>
+<div id="cheer">See you Soon <span class="h">&lt;3</span></div>
 <div id="intro">
   <div class="card">
     <div class="step on" id="s1">
@@ -1374,9 +1380,10 @@ function startSong() {
   const p = song.play();
   if (p && p.catch) p.catch(function () {});
 }
-['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, startSong, { capture: true }); });
+['pointerdown', 'keydown', 'touchstart', 'touchend', 'click'].forEach(function (ev) { window.addEventListener(ev, startSong, { capture: true }); });
 startSong();
 const intro = document.getElementById('intro');
+const cheer = document.getElementById('cheer');
 (function () {
   const $ = function (id) { return document.getElementById(id); };
   const show = function (id) { ['s1', 's2', 's3'].forEach(function (k) { $(k).classList.toggle('on', k === id); }); };
@@ -1467,6 +1474,7 @@ function frame(now) {
     const t = filmT(now);
     film(t);
     if (!paused) { cues(prevT, t); prevT = t; }
+    cheer.classList.toggle('on', t >= 9);
   }
   haloPass(T);
   render();
